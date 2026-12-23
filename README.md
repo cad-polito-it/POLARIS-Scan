@@ -71,7 +71,7 @@ set_work_dir log
 Once your tool is built and your `.tcl` script is ready, you can execute Polaris-Scan by passing the configuration file to the main command:
 
 ```bash
-polaris b01_15nm.tcl
+polaris-scan b01_15nm.tcl
 ```
 
 ## Generated Outputs

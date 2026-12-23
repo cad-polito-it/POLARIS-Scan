@@ -2,7 +2,7 @@
 #
 # Authors:
 # - Gabriele Belli  - gabriele.belli [at] studenti.polito.it or gb210403 [at] gmail.com
-# - Filippo Carlone  - filippo.carlone [at] studenti.polito.it or carlonefilippomm [at] gmail.com
+# - Filippo Carlone  - filippo.carlone [at] polito.it or filippo.carlone [at] studenti.polito.it
 # - Josie Esteban Rodriguez Condia  - josie.rodriguez [at] polito.it
 # - Riccardo Cantoro  - riccardo.cantoro [at] polito.it
 # - Matteo Sonza Reorda  - matteo.sonzareorda [at] polito.it
@@ -28,22 +28,7 @@
 # SOFTWARE.
 #
 
-"""Profilazione per fase di Polaris: tempo (wall/CPU) e memoria (RSS).
 
-Misura sia il processo Python (che include Yosys, dato che pyosys gira
-in-process) sia i processi figli (Atalanta, yosys-abc, ...), senza dover
-modificare le chiamate a subprocess esistenti.
-
-Uso:
-    from polaris.profiling import profiled, PROFILER
-
-    @profiled("chain")
-    def chain_scan(...): ...
-
-    # a fine main():
-    PROFILER.report()
-    PROFILER.dump_json(work_dir / "profile.json")
-"""
 import functools
 import json
 import resource

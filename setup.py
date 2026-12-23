@@ -2,7 +2,7 @@
 #
 # Authors:
 # - Gabriele Belli  - gabriele.belli [at] studenti.polito.it or gb210403 [at] gmail.com
-# - Filippo Carlone  - filippo.carlone [at] studenti.polito.it or carlonefilippomm [at] gmail.com
+# - Filippo Carlone  - filippo.carlone [at] polito.it or filippo.carlone [at] studenti.polito.it
 # - Josie Esteban Rodriguez Condia  - josie.rodriguez [at] polito.it
 # - Riccardo Cantoro  - riccardo.cantoro [at] polito.it
 # - Matteo Sonza Reorda  - matteo.sonzareorda [at] polito.it
@@ -33,10 +33,10 @@ from setuptools import setup
 setup(
     name="polaris-scan",
     version="0.1.0",
-    py_modules=["polaris", "chain", "constants", "log", "lib2flipflop", "parser", "profiling", "verifier"],
+    py_modules=["polaris_scan", "chain", "constants", "log", "lib2flipflop", "parser", "profiling", "verifier"],
     entry_points={
         "console_scripts": [
-            "polaris=polaris:main",
+            "polaris-scan=polaris_scan:main",
         ]
     },
 )

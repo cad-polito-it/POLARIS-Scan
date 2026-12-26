@@ -69,6 +69,28 @@ def generate_sim_models(liberty_file: str, output_path: Path) -> Path:
         )
     return out_path
 
+
+def find_missing_cell_models(scan_verilog: str, sim_models_file: Path) -> List[str]:
+    """Returns sorted cell types instantiated in scan_verilog with no model in sim_models_file."""
+    sim_design = ys.Design()
+    ys.run_pass(f'read_verilog "{Path(sim_models_file).resolve()}"', sim_design)
+    defined_models = {name.str().lstrip("\\") for name in sim_design.modules_.keys()}
+
+    net_design = ys.Design()
+    ys.run_pass(f'read_verilog "{Path(scan_verilog).resolve()}"', net_design)
+    internal_modules = {name.str().lstrip("\\") for name in net_design.modules_.keys()}
+
+    missing = {
+        cell.type.str().lstrip("\\")
+        for mod in net_design.modules_.values()
+        for cell in mod.cells_.values()
+        if not cell.type.str().startswith("$")
+        and cell.type.str().lstrip("\\") not in defined_models
+        and cell.type.str().lstrip("\\") not in internal_modules
+    }
+    return sorted(missing)
+
+
 def parse_scan_metadata(scan_verilog_path: str):
     """Extracts top module, scan metadata and input port list from the scan netlist."""
     content = Path(scan_verilog_path).read_text(encoding="utf-8")
@@ -327,6 +349,17 @@ def run_verification(
 
     log.info(f"Generating behavioral simulation models from '{liberty_file}'...")
     sim_lib = generate_sim_models(liberty_file, obj_dir / "cells_sim.v")
+
+    missing_cells = find_missing_cell_models(scan_verilog, sim_lib)
+    if missing_cells:
+        cells_str = ", ".join(missing_cells)
+        raise RuntimeError(
+            f"Verification cannot proceed: no simulation model was generated from "
+            f"'{liberty_file}' for cell(s): {cells_str}. "
+            f"Cells without a Liberty output function "
+            f"are currently not supported by runtime simulation model generation."
+        )
+
     cpp_path = obj_dir / "sim_main.cpp"
 
     generate_cpp_harness(

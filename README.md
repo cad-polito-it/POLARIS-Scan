@@ -81,6 +81,10 @@ Upon successful completion, Polaris-Scan produces:
 - `<work_dir>/polaris_scan.rpt`: Detailed execution log reporting detected flip-flop families, multiplexer selection, and chaining statistics.
 - `<work_dir>/profile.json`: Performance metrics recording wall time, CPU time, and RSS peak memory consumption.
 
+## Known Limits
+
+- **Clock-gating cells:** integrated clock-gating cells without an output function in the Liberty file (such as `CLKGATE*`, `sg13g2_lgcp_1`, `sg13g2_slgcp_1`) are skipped during runtime simulation model generation and cause verification to stop with an error naming the unsupported cell. Full clock-gating support is tracked in issue #8.
+
 ## License 
 
 The source code of this project is licensed under the **MIT License** (see the `LICENSE` file for details).

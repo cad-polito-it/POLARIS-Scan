@@ -36,6 +36,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
+from pyosys import libyosys as ys
 from profiling import profiled
 
 
@@ -49,28 +50,45 @@ class VerificationResult:
     error_message: Optional[str] = None
 
 
-def find_sim_library(liberty_path: str) -> Path:
-    """Infers the corresponding behavioral Verilog library for Verilator based on liberty path."""
-    lib_str = str(liberty_path).lower()
-    root = Path(__file__).resolve().parent
+def generate_sim_models(liberty_file: str, output_path: Path) -> Path:
+    """Generates behavioral Verilog simulation models from a Liberty file using Yosys."""
+    lib_path = Path(liberty_file)
+    if not lib_path.is_file():
+        raise FileNotFoundError(f"Liberty file not found: '{lib_path}'")
 
-    if "15nm" in lib_str:
-        sim_lib = root / "Tech/Syn_libraries/15nm/verilog/nangate15_sim.v"
-    elif "45nm" in lib_str:
-        sim_lib = root / "Tech/Syn_libraries/45nm/verilog/nangate45_sim.v"
-    elif "130nm" in lib_str or "sg13g2" in lib_str:
-        sim_lib = root / "Tech/Syn_libraries/130nm/verilog/sg13g2_sim.v"
-    else:
-        raise ValueError(
-            f"Cannot automatically infer simulation library for: {liberty_path}. "
-            f"Expected technology (15nm, 45nm, 130nm) in path."
-        )
+    out_path = Path(output_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    if not sim_lib.exists():
-        raise FileNotFoundError(
-            f"Behavioral simulation model not found at '{sim_lib}'. Ensure Fase 1 models are present."
+    design = ys.Design()
+    ys.run_pass(f'read_liberty -ignore_miss_func "{lib_path.resolve()}"', design)
+    ys.run_pass(f'write_verilog -noattr "{out_path.resolve()}"', design)
+
+    if not out_path.is_file() or out_path.stat().st_size == 0:
+        raise RuntimeError(
+            f"Yosys failed to generate simulation models at '{out_path}' from '{lib_path}'."
         )
-    return sim_lib
+    return out_path
+
+
+def find_missing_cell_models(scan_verilog: str, sim_models_file: Path) -> List[str]:
+    """Returns sorted cell types instantiated in scan_verilog with no model in sim_models_file."""
+    sim_design = ys.Design()
+    ys.run_pass(f'read_verilog "{Path(sim_models_file).resolve()}"', sim_design)
+    defined_models = {name.str().lstrip("\\") for name in sim_design.modules_.keys()}
+
+    net_design = ys.Design()
+    ys.run_pass(f'read_verilog "{Path(scan_verilog).resolve()}"', net_design)
+    internal_modules = {name.str().lstrip("\\") for name in net_design.modules_.keys()}
+
+    missing = {
+        cell.type.str().lstrip("\\")
+        for mod in net_design.modules_.values()
+        for cell in mod.cells_.values()
+        if not cell.type.str().startswith("$")
+        and cell.type.str().lstrip("\\") not in defined_models
+        and cell.type.str().lstrip("\\") not in internal_modules
+    }
+    return sorted(missing)
 
 
 def parse_scan_metadata(scan_verilog_path: str):
@@ -324,11 +342,24 @@ def run_verification(
     log = logging.getLogger("verifier")
     log.info(f"Starting Verilator scan verification for '{scan_verilog}'...")
 
-    sim_lib = find_sim_library(liberty_file)
     top_name, metadata, inputs = parse_scan_metadata(scan_verilog)
 
     obj_dir = Path(work_dir) / "verilator_obj"
     obj_dir.mkdir(parents=True, exist_ok=True)
+
+    log.info(f"Generating behavioral simulation models from '{liberty_file}'...")
+    sim_lib = generate_sim_models(liberty_file, obj_dir / "cells_sim.v")
+
+    missing_cells = find_missing_cell_models(scan_verilog, sim_lib)
+    if missing_cells:
+        cells_str = ", ".join(missing_cells)
+        raise RuntimeError(
+            f"Verification cannot proceed: no simulation model was generated from "
+            f"'{liberty_file}' for cell(s): {cells_str}. "
+            f"Cells without a Liberty output function "
+            f"are currently not supported by runtime simulation model generation."
+        )
+
     cpp_path = obj_dir / "sim_main.cpp"
 
     generate_cpp_harness(

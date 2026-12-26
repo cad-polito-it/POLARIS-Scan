@@ -1,11 +1,8 @@
 IMAGE_NAME = polaris_scan_env
-DOCKERFILE = Dockerfile.dev
+DOCKERFILE = Dockerfile
 PWD        = $(shell pwd)
 
-# Used to execute a command inside the container and then destroy it
-DOCKER_RUN = docker run --rm -v $(PWD):/app -w /app $(IMAGE_NAME)
-
-.PHONY: help build run rebuild clean tests_all tests_itc tests_riscv clean_polaris_objects
+.PHONY: help build run rebuild clean clean_polaris_objects
 
 .DEFAULT_GOAL := build
 
@@ -40,9 +37,8 @@ clean:
 # CLEANUP TARGETS
 # ==========================================
 
-## clean_polaris_objects: remove all the generated files (verilog, bench, log, test, vec)
+## clean_polaris_objects: remove all the generated files (scan netlists, reports, verilator objects)
 clean_polaris_objects:
-	find -type f -name "*.scan.v" -delete
-	find -type f -name "*chain.v" -delete
-	find -type f -name "*.rpt" -delete
-	find -type d -name "verilator_obj" -exec rm -rf {} + 2>/dev/null || true
+	find . -type f -name "*.scan.v" -delete
+	find . -type f -name "*.rpt" -delete
+	find . -type d -name "verilator_obj" -exec rm -rf {} + 2>/dev/null || true

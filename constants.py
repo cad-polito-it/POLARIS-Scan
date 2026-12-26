@@ -28,26 +28,43 @@
 # SOFTWARE.
 #
 
-
-#from pathlib import Path
 polaris_scan_report = "polaris_scan.rpt"
 version = "0.1.0"
 
-# ROOT = Path(__file__).resolve().parent.parent
-# TECH_MAP = {
-#         "15nm": {
-#             "liberty": str(ROOT / "Tech/Syn_libraries/15nm/CCS/NanGate_15nm_OCL_typical_conditional_ccs.lib"),
-#             "yaml": str(ROOT / "Benchmarks/15nm_lib.yml"),
-#             "active_low" : False
-#         },
-#         "45nm": {
-#             "liberty": str(ROOT / "Tech/Syn_libraries/45nm/lib/NangateOpenCellLibrary_typical.lib"),
-#             "yaml": str(ROOT / "Benchmarks/15nm_lib.yml"),
-#             "active_low" : False
-#             },
-#         "130nm": {
-#             "liberty": str(ROOT / "Tech/Syn_libraries/130nm/lib/sg13g2_stdcell_typ_1p20V_25C.lib"),
-#             "yaml": str(ROOT / "Benchmarks/ihp-sg13g2.yml"),
-#             "active_low" : True
-#         }
-#     }
+
+LIBRARIES = {
+    "nangate45": {
+        "repo": "The-OpenROAD-Project/OpenROAD-flow-scripts",
+        "commit": "ecb3cfdeb1cafd5c096dc4b3700f97a50329509c",
+        "dest_dir": "Tech/Syn_libraries/nangate45",
+        "files": [
+            {
+                "remote": "flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib",
+                "local": "NangateOpenCellLibrary_typical.lib",
+                "sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+            },
+            {
+                "remote": "flow/platforms/nangate45/LICENSE",
+                "local": "LICENSE",
+                "sha256": None,
+            },
+        ],
+    },
+    "sg13g2": {
+        "repo": "IHP-GmbH/IHP-Open-PDK",
+        "commit": "266cbed6138836b16a0e19f3728d1f515007870a",
+        "dest_dir": "Tech/Syn_libraries/sg13g2",
+        "files": [
+            {
+                "remote": "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib",
+                "local": "sg13g2_stdcell_typ_1p20V_25C.lib",
+                "sha256": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+            },
+            {
+                "remote": "LICENSE",
+                "local": "LICENSE",
+                "sha256": None,
+            },
+        ],
+    },
+}

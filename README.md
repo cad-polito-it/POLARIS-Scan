@@ -85,8 +85,11 @@ Upon successful completion, Polaris-Scan produces:
 
 The source code of this project is licensed under the **MIT License** (see the `LICENSE` file for details).
 
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or a pull request.
 
 <p align="center">
-  <strong>Politecnico di Torino</strong> — CAD &amp; Reliability Group<br>
+  <strong>Politecnico di Torino</strong> - CAD &amp; Reliability Group<br>
   <a href="https://cad.polito.it">cad.polito.it</a>
 </p>

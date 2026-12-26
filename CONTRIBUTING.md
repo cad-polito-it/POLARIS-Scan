@@ -4,9 +4,9 @@ Thank you for your interest in contributing to this project. These rules apply t
 
 ## Maintainers
 
-- <Filippo Carlone> (@<FilippoCarlone11>)
-- <Gabriele Belli> (@<sGabellee>)
-- <Riccardo Cantoro> (@<magseet>)
+- Filippo Carlone (@FilippoCarlone11)
+- Gabriele Belli (@sGabellee)
+- Riccardo Cantoro (@magseet)
 
 
 ## Workflow

@@ -9,7 +9,13 @@ import sys
 import urllib.error
 import urllib.request
 
-from constants import LIBRARIES
+# The table of the libraries is in constants.py, at the root of the repository.
+# The root goes first in the path, so that the script runs without installing
+# the tool and always reads the table of this checkout, not an installed copy.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from constants import LIBRARIES  # noqa: E402
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()

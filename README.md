@@ -151,9 +151,9 @@ Upon completion, Polaris-Scan produces:
 
 ## Known Limits
 
-* **Clock structures:** full handling of complex clock structures (such as clock gating, inverted clocks, divided clocks, and multiple clocks) is tracked in issue #8.
-* **Libraries:** additional open-source libraries (e.g., ASAP7) are tracked in issue #2.
-* **Verification:** equivalence checking and expanded verification coverage are tracked in issues #3 and #6.
+- **Clock structures:** full handling of complex clock structures (such as clock gating, inverted clocks, divided clocks, and multiple clocks) is tracked in issue #8.
+- **Libraries:** additional open-source libraries (e.g., ASAP7) are tracked in issue #2.
+- **Verification:** equivalence checking and expanded verification coverage are tracked in issues #3 and #6.
 
 ## Contributing
 
@@ -162,3 +162,8 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 ## License
 
 The source code of this project is licensed under the **MIT License** (see the `LICENSE` file for details).
+
+<p align="center">
+  <strong>Politecnico di Torino</strong> - CAD &amp; Reliability Group<br>
+  <a href="https://cad.polito.it">cad.polito.it</a>
+</p>

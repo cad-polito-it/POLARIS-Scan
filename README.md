@@ -8,7 +8,7 @@ This guide provides instructions to install, configure, and run **Polaris-Scan**
 ## Requirements
 
 - **Docker** (recommended), **or**
-- A local environment with **Python 3.10+**, **Verilator**, `make`, and a C++ compiler (e.g., `g++`).
+- A local environment with **Python 3.10 to 3.13**, **Verilator**, `make`, and a C++ compiler (e.g., `g++`).
 
 ## Installation
 
@@ -43,11 +43,12 @@ python3 scripts/get_libs.py sg13g2
 | Library | Source | Tag / Commit | Licence |
 | --- | --- | --- | --- |
 | **NanGate 45 nm** | `The-OpenROAD-Project/OpenROAD-flow-scripts` | `26Q4` (`ecb3cfdeb1cafd5c096dc4b3700f97a50329509c`) | Apache 2.0 (distribution licence) |
-| **IHP SG13G2** | `IHP-GmbH/IHP-Open-PDK` | `v.0.4.0` (`266cbed6138836b16a83e744709342574f2aedcc`) | Apache 2.0 |
+| **IHP SG13G2** | `IHP-GmbH/IHP-Open-PDK` | `v.0.4.0` (`266cbed6138836b16a0e19f3728d1f515007870a`) | Apache 2.0 |
 
 * **NanGate 45 nm:** the header inside the `.lib` file mentions a licence agreement with restrictions, while the upstream OpenROAD distribution ships it with the Apache 2.0 text. The licence stated above is the one of the distribution.
 * **IHP SG13G2:** this pinned version is newer than older 2024 snapshots; netlists synthesized with earlier versions should be regenerated.
 * **Using a local library:** you can pass any Liberty file already on your machine via `set_liberty /path/to/your/library.lib`.
+* **NanGate 15 nm:** the script does not download it. It can be requested from [Si2](https://si2.org/open-cell-and-free-pdk-libraries/) and then used as a local library.
 
 ## Quick Start
 
@@ -57,7 +58,7 @@ make get_libs
 ```
 
 
-2. **Prepare a synthesized netlist** mapped to the chosen Liberty file (see [Input Netlist](https://www.google.com/search?q=%23input-netlist) below).
+2. **Prepare a synthesized netlist** mapped to the chosen Liberty file (see [Input Netlist](#input-netlist) below).
 3. **Create a TCL configuration file** (e.g., `run_45nm.tcl`):
 ```tcl
 set_operation chain
@@ -152,7 +153,7 @@ Upon completion, Polaris-Scan produces:
 ## Known Limits
 
 - **Clock structures:** full handling of complex clock structures (such as clock gating, inverted clocks, divided clocks, and multiple clocks) is tracked in issue #8.
-- **Libraries:** additional open-source libraries (e.g., ASAP7) are tracked in issue #2.
+- **Libraries:** additional open-source libraries (e.g., ASAP7) are tracked in issue #15.
 - **Verification:** equivalence checking and expanded verification coverage are tracked in issues #3 and #6.
 
 ## Contributing

@@ -42,13 +42,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     verilator \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel 
+RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel
 
-
-RUN pip3 install --no-cache-dir \
-    psutil \
-    pytest \
-    "pyosys==0.60.*"
+RUN pip3 install --no-cache-dir pytest
 
 WORKDIR /app
 COPY . /app

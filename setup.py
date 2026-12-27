@@ -34,6 +34,10 @@ setup(
     name="polaris-scan",
     version="0.1.0",
     py_modules=["polaris_scan", "chain", "constants", "log", "lib2flipflop", "parser", "profiling", "verifier"],
+    install_requires=[
+        "pyosys==0.60.*",
+        "psutil",
+    ],
     entry_points={
         "console_scripts": [
             "polaris-scan=polaris_scan:main",

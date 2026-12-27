@@ -5,7 +5,7 @@ PWD        = $(shell pwd)
 # Used to execute a command inside the container and then destroy it
 DOCKER_RUN = docker run --rm -v $(PWD):/app -w /app $(IMAGE_NAME)
 
-.PHONY: help build run rebuild clean tests_all tests_itc tests_riscv clean_polaris_objects
+.PHONY: help build run rebuild clean tests_all tests_itc tests_riscv get_libs clean_polaris_objects 
 
 .DEFAULT_GOAL := build
 
@@ -34,6 +34,13 @@ rebuild:
 ## clean: Removes the Docker image
 clean:
 	docker rmi $(IMAGE_NAME) 2>/dev/null || true
+
+# ==========================================
+# GET LIBRARIES
+# ==========================================
+get_libs:
+	python3 scripts/get_libs.py
+
 
 
 # ==========================================

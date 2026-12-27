@@ -32,6 +32,13 @@ rebuild:
 clean:
 	docker rmi $(IMAGE_NAME) 2>/dev/null || true
 
+# ==========================================
+# GET LIBRARIES
+# ==========================================
+get_libs:
+	python3 scripts/get_libs.py
+
+
 
 # ==========================================
 # CLEANUP TARGETS

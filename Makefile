@@ -2,7 +2,7 @@ IMAGE_NAME = polaris_scan_env
 DOCKERFILE = Dockerfile
 PWD        = $(shell pwd)
 
-.PHONY: help build run rebuild clean clean_polaris_objects
+.PHONY: help build run rebuild clean get_libs clean_polaris_objects
 
 .DEFAULT_GOAL := build
 
@@ -35,6 +35,8 @@ clean:
 # ==========================================
 # GET LIBRARIES
 # ==========================================
+
+## get_libs: Downloads the supported cell libraries and their licences into Tech/
 get_libs:
 	python3 scripts/get_libs.py
 
@@ -47,5 +49,5 @@ get_libs:
 ## clean_polaris_objects: remove all the generated files (scan netlists, reports, verilator objects)
 clean_polaris_objects:
 	find . -type f -name "*.scan.v" -delete
-	find . -type f -name "*.rpt" -delete
+	find . -type f -name "polaris_scan.rpt" -delete
 	find . -type d -name "verilator_obj" -exec rm -rf {} + 2>/dev/null || true

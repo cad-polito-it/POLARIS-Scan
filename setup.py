@@ -34,6 +34,8 @@ setup(
     name="polaris-scan",
     version="0.1.0",
     py_modules=["polaris_scan", "chain", "constants", "log", "lib2flipflop", "parser", "profiling", "verifier"],
+    # pyosys 0.60 is published for Python 3.10 to 3.13.
+    python_requires=">=3.10,<3.14",
     install_requires=[
         "pyosys==0.60.*",
         "psutil",

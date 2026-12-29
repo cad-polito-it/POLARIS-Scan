@@ -9,7 +9,7 @@ What the tool does, in sentences that a test can check.
 
 This version describes `main` at commit `977927a`. It was written by reading the code and by running the tool on the 53 cases at the end of the file, with Python 3.13, pyosys 0.60 and Verilator 5.054 on macOS. The cases use the NanGate 45 nm library; two of them use IHP SG13G2.
 
-The evidence column says where a requirement comes from, until a test cites it: `file:line` points to the code at the commit above, and `cNN` is one of the cases.
+The evidence column says where a requirement comes from, until a test cites it: `file:line` points to the code at the commit above, and `cNN` is one of the cases. A file of `tests/` is a test that checks the requirement on the current code.
 
 The cases ran on macOS only, and the tool was started as `python polaris_scan.py` from a checkout. c01, c02 and c04 were also started with the installed command: the results are the same, except that c04 then ends as c03, because the model of the cells is looked for inside the installation.
 
@@ -69,9 +69,9 @@ Note on REQ-CLI-004: a command line that `argparse` rejects, such as an unknown 
 | REQ-FF-001 | A cell of the library shall be a chainable flip-flop when its Liberty description has all of these: an `ff` group; a clock that is one pin, active on the rising edge; a next state equal to one input pin (`D`); an output equal to the state (`Q`); no scan function. A cell marked `dont_use` that is already in the netlist is chainable too. | implemented | `lib2flipflop.py:516-530` |
 | REQ-FF-003 | Every instance of a chainable cell in the top module shall be put in a chain. | implemented; to be changed by #20 | `chain.py:186-196`, c04 |
 | REQ-FF-004 | Asynchronous set and reset pins of the chained flip-flops shall not be changed. | implemented | `chain.py:284-296`, c31 |
-| REQ-FF-005 | A chainable flip-flop whose `Q` pin is not connected shall be chained all the same. | implemented | `chain.py:279-282`, c18 |
+| REQ-FF-005 | A chainable flip-flop whose `Q` pin is not connected shall be chained all the same. The pin is not connected when it is left out of the instance and when its connection is empty, as in `.Q()`. | implemented | `chain.py:279-282`, c18, `tests/test_pin_connections.py` |
 | REQ-FF-006 | Sequential cells of the library that are not chainable (latches, falling-edge flip-flops, others) shall stay in the netlist as they are, and a warning shall give their number. | implemented | `chain.py:199-214`, c35, c48 |
-| REQ-FF-007 | A chainable flip-flop whose `D` or clock pin is not connected shall end the run with an error. | implemented | `chain.py:277-278`, c41 |
+| REQ-FF-007 | A chainable flip-flop whose `D` or clock pin is not connected shall end the run with an error. The pin is not connected when it is left out of the instance and when its connection is empty. | implemented | `chain.py:277-278`, c41, `tests/test_pin_connections.py` |
 | REQ-FF-008 | When the top module has no chainable flip-flop the run shall end with an error and no netlist shall be written. | implemented | `chain.py:216-225`, c22, c27 |
 
 Note on REQ-FF-006: on NanGate 45 nm a scan flip-flop that is already in the netlist does not stay as it is. It is taken for a plain flip-flop and it gets a multiplexer (c35): it is a defect, #17. On IHP SG13G2 it stays, with the warning (c48).

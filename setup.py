@@ -33,7 +33,7 @@ from setuptools import setup
 setup(
     name="polaris-scan",
     version="0.1.0",
-    py_modules=["polaris_scan", "chain", "constants", "log", "lib2flipflop", "parser", "profiling", "verifier"],
+    py_modules=["polaris_scan", "chain", "constants", "log", "lib2flipflop", "parser", "profiling", "stil", "verifier"],
     install_requires=[
         "pyosys==0.60.*",
         "psutil",

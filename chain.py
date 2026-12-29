@@ -65,6 +65,7 @@ from lib2flipflop import dff_families, mux_by_lib, load
 from constants import *
 import logging
 from profiling import profiled
+from stil import port_bits, stil_protocol
 
 
 def _idw(name):
@@ -104,7 +105,7 @@ def _port_names(base, n_chains):
 @profiled("chain")
 def chain_scan(verilog_input, clk_name, chain_output, liberty_path=None,
                sin_name="sin", sout_name="sout", shift_name="shift",
-               tck_name="tck", test_name="test", n_chains=1):
+               tck_name="tck", test_name="test", n_chains=1, stil_output=None):
     """Inserts the internal scan chain(s) into the synthesized netlist.
 
     n_chains: how many parallel scan chains to build (default 1). The FFs are
@@ -112,6 +113,8 @@ def chain_scan(verilog_input, clk_name, chain_output, liberty_path=None,
     while shift/test/tck are shared.
     The reset is not touched (the internal chain does not use it).
     liberty_path is only needed if the synth contains leftover generic cells.
+    stil_output: partial STIL protocol for the ATPG (default: chain_output with
+    the last suffix replaced by .stil).
     """
     log = logging.getLogger(__name__)
     log.info(f"start scan chain")
@@ -325,6 +328,22 @@ def chain_scan(verilog_input, clk_name, chain_output, liberty_path=None,
     header = f"/* POLARIS-Scan METADATA: '{json.dumps(metadata)}' END POLARIS-Scan METADATA */\n"
     with open(chain_output, "w") as f:
         f.write(header + content)
+
+    # partial STIL protocol: same chains, plus the ports of the top module
+    ports = []
+    for port in module.ports:
+        w = module.wire(port)
+        direction = "InOut" if w.port_input and w.port_output else "In" if w.port_input else "Out"
+        ports += [(bit, direction)
+                  for bit in port_bits(port.str().lstrip("\\"), w.width, w.start_offset)]
+    stil_path = Path(stil_output) if stil_output else Path(chain_output).with_suffix(".stil")
+    if (clk_name, "In") in ports:
+        stil_path.write_text(stil_protocol(ports, chains_meta, clk_name, tck_name, test_name, shift_name))
+        log.info(f"the STIL protocol file name is {stil_path}")
+    else:
+        # the capture procedure needs a clock that the tester can pulse
+        stil_path.unlink(missing_ok=True)   # do not leave the one of a previous run
+        log.warning(f"'{clk_name}' is not a one-bit input port: no STIL protocol written")
 
     depth = max(sizes)
     log.info(f"Internal scan chain inserted: {len(ffs)} FFs in {n_chains} chain(s) "

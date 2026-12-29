@@ -115,6 +115,8 @@ Note on REQ-CHAIN-008: the obligation is that what the tool adds can be told fro
 | REQ-OUT-004 | Yosys shall be able to read the scan netlist again, with the cells of the library as black boxes. | implemented | the 30 scan netlists of the cases |
 | REQ-OUT-005 | Ports, nets and cells of the input netlist shall keep their names, and the cells shall keep their types. Two exceptions: in a flattened design the cells of the sub-modules take the path of their instance in front of the name (`u.la`); the cells made by the mapping of REQ-IN-002 have new names. | implemented | c04, c13, c26, c37 |
 | REQ-OUT-006 | Attributes of the module, of the nets and of the cells of the input netlist shall be kept. | implemented | c44 |
+| REQ-OUT-007 | A partial STIL (IEEE 1450) file shall be written next to the scan netlist, with the last suffix of its name replaced by `.stil`. It shall have the ports of the top module, one bit per signal, their groups, the chains with their flip-flops from scan input to scan output, the timing, and the procedures `load_unload` (test clock, test mode and scan enable at 1) and `capture` (functional clock, test mode and scan enable at 0). | implemented; to be changed by #18 | `stil.py`, `tests/test_stil.py` |
+| REQ-OUT-008 | When the functional clock is not a one-bit input port of the top module, the STIL file shall not be written and a warning shall say so. | implemented | `chain.py`, `tests/test_stil.py` |
 
 | Field | Content |
 |---|---|
@@ -172,7 +174,7 @@ What the tool does not do today. A limit is not a requirement: an issue can lift
 - The verification cannot be turned off (REQ-VER-001).
 - The model of the cells that the verification needs is not in the repository, and nothing writes it: from a clean clone the verification cannot run, and the run ends with exit code 1 (REQ-VER-002, c03; #6).
 - The design is one Verilog file and the library is one Liberty file (REQ-IN-001, REQ-IN-004; #15).
-- The description of the chains is a comment in the netlist (REQ-OUT-002). There is no test protocol and no SCANDEF file.
+- The STIL file has no patterns and no pseudo primary inputs and outputs, and it does not say which inputs are asynchronous sets or resets (REQ-OUT-007). There is no SCANDEF file.
 
 Out of scope, with no date: test compression, self-test, core wrappers, clocks generated on the chip, test points, more than one test mode, boundary scan, scan styles other than the multiplexed flip-flop.
 

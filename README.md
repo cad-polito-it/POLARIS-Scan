@@ -145,6 +145,7 @@ After every scan insertion, Polaris-Scan runs a **Verilator** simulation to veri
 Upon completion, Polaris-Scan produces:
 
 * `<stem>.scan.v`: Structural Verilog netlist containing the stitched scan chain(s) and clock multiplexer (`__clk_source__ = test ? tck : clk`). The netlist begins with a self-describing JSON metadata header (`POLARIS-Scan METADATA`) recording the flip-flop order and port mappings.
+* `<stem>.scan.stil`: Partial STIL (IEEE 1450) protocol for the ATPG, next to the netlist and with the same name: signals, signal groups (`_pi`, `_po`, `_io`, `_si`, `_so`, `_clk`), scan chains, timing, and the `load_unload` and `capture` procedures. The ATPG adds the patterns and, in place of the two `// POLARIS-Scan: pseudo ...` comments, the pseudo primary inputs and outputs. During `load_unload` it must hold asynchronous sets and resets inactive: the tool does not identify them. The file is not written when the clock is not an input port.
 * `<work_dir>/polaris_scan.rpt`: Detailed execution log reporting detected flip-flop families, multiplexer selection, and chaining statistics.
 * `<work_dir>/profile.json`: Performance metrics recording wall time, CPU time, and RSS peak memory consumption.
 * `verilator_obj/`: Directory containing the compiled Verilator simulation objects generated during verification.

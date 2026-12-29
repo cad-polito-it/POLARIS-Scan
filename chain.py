@@ -77,6 +77,13 @@ def _add_input(module, name):
     return w
 
 
+def _connected(cell, pin):
+    """True if the pin is in the instance and its connection is not empty.
+    Yosys reads an empty connection, as in `.Q()`, as a port with a signal of
+    width 0: hasPort alone would take it for a connected pin."""
+    return cell.hasPort(_idw(pin)) and cell.getPort(_idw(pin)).size() > 0
+
+
 def _same_wire(sig, wire):
     """True if the SigSpec is exactly that wire (used for the clock warning)."""
     try:
@@ -273,10 +280,11 @@ def chain_scan(verilog_input, clk_name, chain_output, liberty_path=None,
 
             # D and CK must be connected; Q can be legitimately unconnected in a
             # DC netlist (FF used only through QN): getPort on a missing pin
-            # throws dict::at(), so check first
-            if not ff.hasPort(_idw(d_pin)) or not ff.hasPort(_idw(clk_pin)):
+            # throws dict::at(), so check first. A pin left out and a pin with
+            # an empty connection are both not connected.
+            if not _connected(ff, d_pin) or not _connected(ff, clk_pin):
                 raise RuntimeError(f"{ff_name}: pin {d_pin} or {clk_pin} not connected")
-            if not ff.hasPort(_idw(q_pin)):
+            if not _connected(ff, q_pin):
                 # the chain needs Q as the scan path: attach a fresh wire
                 qw = module.addWire(_idw(f"__scan_q_{i}__"), 1)
                 ff.setPort(_idw(q_pin), ys.SigSpec(qw))

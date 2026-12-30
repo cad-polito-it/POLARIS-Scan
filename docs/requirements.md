@@ -59,7 +59,7 @@ Note on REQ-CLI-004: a command line that `argparse` rejects, such as an unknown 
 |---|---|---|---|
 | REQ-IN-001 | The design shall be a gate-level netlist in Verilog, in one file. | implemented | `chain.py:127-128` |
 | REQ-IN-002 | The design shall be a netlist of cells of the given library. Logic that is not made of cells of the library, such as a continuous assignment with an operator, shall be mapped to cells of the library before the insertion. | implemented | `chain.py:171-180`, c26 |
-| REQ-IN-003 | The top module shall be the one marked with the `top` attribute, or the only module of the file. Otherwise Yosys chooses it and the design is flattened. | implemented; to be changed by #20 | `chain.py:129-162`, c04, c12, c13 |
+| REQ-IN-003 | The top module shall be the one marked with the `top` attribute, or the only module of the file. Otherwise Yosys chooses it. A design with sub-modules shall be flattened before the insertion, whether its top module is marked or not, and a warning shall say so. | implemented; to be changed by #20 | `chain.py:129-162`, c04, c12, c13, `tests/test_hierarchy.py` |
 | REQ-IN-004 | The library shall be one Liberty file, plain or compressed with gzip. | implemented | `lib2flipflop.py:488-496`, c40 |
 
 ## Which cells are chained
@@ -67,7 +67,7 @@ Note on REQ-CLI-004: a command line that `argparse` rejects, such as an unknown 
 | Code | Requirement | Status | Evidence |
 |---|---|---|---|
 | REQ-FF-001 | A cell of the library shall be a chainable flip-flop when its Liberty description has all of these: an `ff` group; a clock that is one pin, active on the rising edge; a next state equal to one input pin (`D`); an output equal to the state (`Q`); no scan function. A cell marked `dont_use` that is already in the netlist is chainable too. | implemented | `lib2flipflop.py:516-530` |
-| REQ-FF-003 | Every instance of a chainable cell in the top module shall be put in a chain. | implemented; to be changed by #20 | `chain.py:186-196`, c04 |
+| REQ-FF-003 | Every instance of a chainable cell of the design shall be put in a chain: those of the top module and, after the flattening of REQ-IN-003, those of its sub-modules. | implemented; to be changed by #20 | `chain.py:186-196`, c04, c12, c13, `tests/test_hierarchy.py` |
 | REQ-FF-004 | Asynchronous set and reset pins of the chained flip-flops shall not be changed. | implemented | `chain.py:284-296`, c31 |
 | REQ-FF-005 | A chainable flip-flop whose `Q` pin is not connected shall be chained all the same. | implemented | `chain.py:279-282`, c18 |
 | REQ-FF-006 | Sequential cells of the library that are not chainable (latches, falling-edge flip-flops, others) shall stay in the netlist as they are, and a warning shall give their number. | implemented | `chain.py:199-214`, c35, c48 |
@@ -162,7 +162,7 @@ What the tool does not do today. A limit is not a requirement: an issue can lift
 - The scan cells of the library are not used, and scan cells or scan chains that are already in the input are not recognised (#17).
 - A cell cannot be left out of the chains on request (REQ-FF-003).
 - A design with more than one clock is not handled (#18).
-- The hierarchy of the design is not kept. A design with several modules is flattened; when its top module is marked with the `top` attribute it is not, and the flip-flops of the sub-modules are left out of the chains without a warning (REQ-IN-003, REQ-FF-003; c12, c13; #20).
+- The hierarchy of the design is not kept: a design with sub-modules is flattened, with a warning (REQ-IN-003; c12, c13; #20).
 - Asynchronous set and reset are not checked. A flip-flop whose set or reset is active during the shift breaks its chain, and only the verification can see it (c16, c32, c33, c34).
 - The order of the flip-flops in a chain cannot be chosen (REQ-CHAIN-006).
 - The number of the chains can be set, their maximum length cannot (REQ-CFG-007).
@@ -199,8 +199,8 @@ The Liberty files are the ones that `scripts/get_libs.py` downloads. Except in c
 | c10 | netlist file missing | error of Yosys on the standard output, exit code 1 |
 | c11 | the design has an input `test` | assertion of Yosys, exit code 1 |
 | c11b | the design has a net `shift` | assertion of Yosys, exit code 1 |
-| c12 | two modules, top marked `top`; two flip-flops in the sub-module, one in the top | one flip-flop chained, no warning; the verification does not build; exit code 1 |
-| c13 | as c12, top not marked | flattened; three flip-flops chained; two clock warnings; exit code 0 |
+| c12 | two modules, top marked `top`; two flip-flops in the sub-module, one in the top | as c13. Before the first step of #20: one flip-flop chained, no warning; the verification did not build; exit code 1 |
+| c13 | as c12, top not marked | flattened, with a warning since the first step of #20; three flip-flops chained; two clock warnings; verification passes; exit code 0 |
 | c14 | library without `MUX2_X1` and `MUX2_X2` | `KeyError` traceback, exit code 1 |
 | c15 | one flip-flop on `clk`, one on a second port `clk2` | both on `__clk_source__`; one warning; verification passes; exit code 0 |
 | c16 | a `DFFR_X1` whose reset pin is driven by a data input | test 1 fails, exit code 1 |

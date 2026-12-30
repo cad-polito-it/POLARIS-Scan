@@ -129,10 +129,10 @@ def chain_scan(verilog_input, clk_name, chain_output, liberty_path=None,
     module = design.top_module()
 
     # A netlist written by our synth already carries the `top` attribute set by
-    # the `hierarchy -top` in the .ys script, so top_module() resolves and we do
-    # nothing. It is None when the input never went through hierarchy (e.g. raw
-    # multi-module RTL passed straight to `polaris chain`): try to elect the top
-    # ourselves before giving up.
+    # the `hierarchy -top` in the .ys script, so top_module() resolves. It is
+    # None when the input never went through hierarchy (e.g. raw multi-module
+    # RTL passed straight to `polaris chain`) or was written without attributes
+    # (`write_verilog -noattr`): try to elect the top ourselves before giving up.
     if module is None:
         log.info("[POLARIS_Scan] No top module marked in the input: trying hierarchy -auto-top...")
         try:
@@ -151,18 +151,20 @@ def chain_scan(verilog_input, clk_name, chain_output, liberty_path=None,
         top_name = module.name.str().lstrip("\\")
         log.info(f"Top module elected: {top_name}")
 
-    
-        subs = [c for c in module.cells_.values()
-                if design.module(c.type) is not None]
-        if subs:
-            log.info(f"{len(subs)} instances of sub modules: trying flatten...")
-            ys.run_pass("flatten", design)
-            module = design.top_module()
-            n = len(module.cells_)
-            log.info(f"[POLARIS-Scan] Post-flatten: {n} cells in the main module")
+    # Only the cells of the top module are chained. A design with sub-modules
+    # is flattened first, whether its top module was marked or elected above:
+    # otherwise the flip-flops of the sub-modules would be left out of the
+    # chains in silence. The hierarchy is not kept (#20).
+    subs = [c for c in module.cells_.values()
+            if design.module(c.type) is not None]
+    if subs:
+        log.warning(f"{len(subs)} instance(s) of sub-modules in the top module: the design is "
+                    f"flattened before the insertion, and the scan netlist does not keep the hierarchy")
+        ys.run_pass("flatten", design)
+        module = design.top_module()
+        n = len(module.cells_)
+        log.info(f"[POLARIS-Scan] Post-flatten: {n} cells in the main module")
 
-
-    
     # On some circuits (b11, b15, b17, b18, b19...) synthesis leaves unmapped
     # generic cells ($_MUX_ etc.) which write_verilog emits as behavioral
     # ternaries -> OpenSTA (and any "clean netlist" consumer) rejects them.
